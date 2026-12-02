@@ -9,3 +9,11 @@ __pycache__/
 # Data and generated outputs
 data/
 output/
+
+checkpoint.pt
+course_data
+*.pt
+*.pth
+*.model
+.venv/
+__pycache__/

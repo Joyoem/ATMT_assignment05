@@ -1,0 +1,15 @@
+{
+  "method": "absolute_ap2.5",
+  "sentences": 10000,
+  "beam_size": 5,
+  "alpha": 0,
+  "BLEU": 22.722558276513688,
+  "delta_BLEU": 0.003065846344810552,
+  "seconds": 1965.6608707699925,
+  "speedup": 1.0825533669271854,
+  "time_reduction_pct": 7.62580113362098,
+  "changed_outputs": 166,
+  "finished_with_eos": 9971,
+  "avg_output_words": 8.3077,
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+}

@@ -1,0 +1,15 @@
+{
+  "method": "no_pruning",
+  "sentences": 10000,
+  "beam_size": 5,
+  "alpha": 0,
+  "BLEU": 22.719492430168877,
+  "delta_BLEU": 0.0,
+  "seconds": 2127.9327938890783,
+  "speedup": 1.0,
+  "time_reduction_pct": 0.0,
+  "changed_outputs": 0,
+  "finished_with_eos": 9972,
+  "avg_output_words": 8.3058,
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+}

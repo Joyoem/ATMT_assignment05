@@ -1,0 +1,15 @@
+{
+  "method": "max_candidates_mc3",
+  "sentences": 10000,
+  "beam_size": 5,
+  "alpha": 0,
+  "BLEU": 22.773399494802252,
+  "delta_BLEU": 0.0539070646333748,
+  "seconds": 2044.0512389079668,
+  "speedup": 1.0410369140383806,
+  "time_reduction_pct": 3.9419268889506087,
+  "changed_outputs": 677,
+  "finished_with_eos": 9971,
+  "avg_output_words": 8.332,
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+}

@@ -1,0 +1,4 @@
+method,sentences,beam_size,alpha,BLEU,delta_BLEU,seconds,speedup,time_reduction_pct,changed_outputs,finished_with_eos,avg_output_words,bleu_signature
+no_pruning,10000,5,0,22.719492430168877,0.0,2127.9327938890783,1.0,0.0,0,9972,8.3058,nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
+absolute_ap2.5,10000,5,0,22.722558276513688,0.003065846344810552,1965.6608707699925,1.0825533669271854,7.62580113362098,166,9971,8.3077,nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
+max_candidates_mc3,10000,5,0,22.773399494802252,0.0539070646333748,2044.0512389079668,1.0410369140383806,3.9419268889506087,677,9971,8.332,nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0
