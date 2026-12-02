@@ -1,159 +1,135 @@
-# ATMT 2026 NMT Toolkit
+# ATMT Assignment 5 — Improving Decoding in NMT
 
-Repository for the Advanced Techniques of Machine Translation assignments.
+Advanced Techniques of Machine Translation
+University of Zurich, Autumn 2026
 
-## Project Layout
+## Experimental Setup
 
-```text
-.
-├── preprocess.py              # trains SentencePiece tokenizers and prepares data
-├── train.py                   # trains/evaluates the Transformer NMT model
-├── translate.py               # translates text with a trained checkpoint
-├── toy_example.sh             # small end-to-end pipeline for setup checks
-├── assignment1.sh             # Czech-English training pipeline
-├── loadfromcheckpoint.sh      # continues training from an existing checkpoint
-├── seq2seq/                   # model, decoding, and utility code
-├── data/                      # mounted input data; not committed
-└── output/                    # generated outputs/checkpoints/logs; not committed
-```
+We used our constant warmup Transformer from
+Assignment 3 (previous BLEU: 22.58).
+No new model was trained.
 
-`data/` and `output/` are ignored by Git. In Renku, `data/` should come from the course data connector or a team data connector, and `output/` should be backed by the team's writable SwitchDrive connector.
+- Language pair: Czech to English
+- GPU: NVIDIA GeForce RTX 3060
+- Test set: 10,000 sentences
+- Batch size: 1
+- Seed: 42
+- Maximum source length: 300
+- Maximum generation steps: 100
+- PyTorch: 2.15.0+cu132
 
-## Environment
+## Results
 
-The Renku launchers provide the expected environment. For local setup, use Python 3.11 and install the dependencies listed in `requirements.txt`, or create the Conda environment from `requirement.yml`.
+### 1. Encoder Optimization
 
-## Data Paths
+We tested 80 sentences with three beam sizes.
 
-The full Czech-English run expects raw parallel files here:
+| Beam size | Original (s) | Optimized (s) | Speedup |
+|---|---:|---:|---:|
+| 1 | 5.448 | 3.637 | 1.498x |
+| 3 | 16.065 | 10.619 | 1.513x |
+| 5 | 26.834 | 17.747 | 1.512x |
 
-```text
-data/cz-en/raw/
-├── train.cz
-├── train.en
-├── valid.cz
-├── valid.en
-├── test.cz
-└── test.en
-```
+Decoding time decreased by about 34%.
+All 240 output sequence comparisons were identical.
 
-The toy example expects data under `data/toy_example/en-sv/infopankki/raw/`.
+[Full results](results/exp1/speed.csv)
 
-## Main Commands
+### 2. Length Penalty
 
-Run the toy pipeline:
+We used the same 80 sentences and beam size 5.
 
-```bash
-bash toy_example.sh
-```
+| Alpha | Average output words |
+|---|---:|
+| 0.0 | 9.0625 |
+| 0.5 | 9.2000 |
+| 0.7 | 9.2750 |
+| 1.0 | 9.4750 |
+| 2.0 | 10.2250 |
 
-Run the Czech-English pipeline:
+Average reference length: 10.5875 words.
 
-```bash
-bash assignment1.sh
-```
+Increasing alpha increased the average output length.
 
-Both scripts can be configured with environment variables such as `RAW_DATA`, `WORK_DIR`, `OUTPUT_DIR`, `SOURCE_LANG`, `TARGET_LANG`, `SRC_VOCAB_SIZE`, and `TGT_VOCAB_SIZE`.
+[Full results](results/exp2/length.csv)
 
-## Pipeline Reference
+### 3. Pruning Strategies
 
-### Pre-processing
+We used all 10,000 test sentences, beam size 5
+and alpha 0.
 
-`preprocess.py` trains one BPE tokenizer per language, tokenizes each split, and stores the prepared files in the destination directory.
+| Method | BLEU | Time (s) | Time reduction |
+|---|---:|---:|---:|
+| No pruning | 22.7195 | 2127.93 | — |
+| Absolute threshold (2.5) | 22.7226 | 1965.66 | 7.63% |
+| Maximum candidates (3) | 22.7734 | 2044.05 | 3.94% |
 
-```bash
-python preprocess.py \
-    --source-lang cz \
-    --target-lang en \
-    --raw-data data/cz-en/raw \
-    --dest-dir output/cz-en/prepared \
-    --model-dir output/cz-en/tokenizers \
-    --test-prefix test \
-    --train-prefix train \
-    --valid-prefix valid \
-    --src-vocab-size 8000 \
-    --tgt-vocab-size 8000
-```
+Both strategies reduced decoding time while
+maintaining similar BLEU scores.
 
-Notes:
-- Raw files are expected as `<split>.<lang>`, for example `train.cz` and `train.en`.
-- Tokenizer models are named `<lang>-bpe-<vocab_size>.model`.
-- The `.vocab` files are human-readable vocabulary files; tokenization uses the `.model` files.
+[Full results](results/exp3/pruning.csv)
 
-### Training
+### Test Set Translations
 
-`train.py` trains the Transformer model from prepared data and matching tokenizer models.
+- [No pruning](results/exp3/no_pruning.translations.txt)
+- [Absolute threshold](results/exp3/absolute_ap2.5.translations.txt)
+- [Maximum candidates](results/exp3/max_candidates_mc3.translations.txt)
 
-```bash
-python train.py \
-    --cuda \
-    --data output/cz-en/prepared \
-    --src-tokenizer output/cz-en/tokenizers/cz-bpe-8000.model \
-    --tgt-tokenizer output/cz-en/tokenizers/en-bpe-8000.model \
-    --source-lang cz \
-    --target-lang en \
-    --batch-size 64 \
-    --arch transformer \
-    --max-epoch 7 \
-    --log-file output/cz-en/logs/train.log \
-    --save-dir output/cz-en/checkpoints \
-    --ignore-checkpoints \
-    --encoder-dropout 0.1 \
-    --decoder-dropout 0.1 \
-    --dim-embedding 256 \
-    --attention-heads 4 \
-    --dim-feedforward-encoder 1024 \
-    --dim-feedforward-decoder 1024 \
-    --max-seq-len 300 \
-    --n-encoder-layers 3 \
-    --n-decoder-layers 3
-```
+## Repository Structure
 
-Notes:
-- Add `--cuda` when training on a GPU.
-- The tokenizer paths must match the models created during pre-processing.
-- Model-specific arguments are defined in `seq2seq/models/transformer.py`.
+| Path | Description |
+|---|---|
+| seq2seq/decode_original.py | Original decoder |
+| seq2seq/decode.py | Optimized decoder |
+| seq2seq/decode_length.py | Length normalization |
+| seq2seq/decode_pruning.py | Two pruning strategies |
+| scripts/ | Experiment scripts |
+| jobs/ | Slurm job scripts |
+| results/exp1/ | Speed comparison |
+| results/exp2/ | Length penalty results |
+| results/exp3/ | Pruning results and test translations |
 
-### Translation
+## Reproduction
 
-`translate.py` translates a raw source file or a prepared split using a trained checkpoint.
+The experiments require the Assignment 3 checkpoint,
+matching tokenizers and prepared test data.
+These files are not included in the repository.
 
-```bash
-python translate.py \
-    --cuda \
-    --input data/cz-en/raw/test.cz \
-    --src-tokenizer output/cz-en/tokenizers/cz-bpe-8000.model \
-    --tgt-tokenizer output/cz-en/tokenizers/en-bpe-8000.model \
-    --checkpoint-path output/cz-en/checkpoints/checkpoint_best.pt \
-    --batch-size 32 \
-    --max-len 300 \
-    --output output/cz-en/translations.txt \
-    --bleu \
-    --reference data/cz-en/raw/test.en
-```
+Expected paths:
 
-Notes:
-- `--bleu` requires a reference file.
-- Source and target language tags are loaded from the checkpoint.
-- For prepared-data translation, use `--data output/cz-en/prepared` and `--dicts output/cz-en/tokenizers`.
+    checkpoint.pt
+    course_data/
+        prepared/test.cz
+        prepared/test.en
+        tokenizers/cz-bpe-8000.model
+        tokenizers/en-bpe-8000.model
 
-## Outputs
+Install the dependencies in requirements.txt.
+Use a CUDA-enabled GPU environment.
 
-Toy-example outputs are written to:
+Run the experiments in order:
 
-```text
-output/toy_example/
-```
+    python scripts/experiment1_speed.py
+    python scripts/experiment2_length.py
+    python scripts/experiment3_pruning.py
 
-Full Czech-English outputs are written to:
+The Slurm scripts in jobs/ use our original cluster
+paths and may need adjustment on other machines.
 
-```text
-output/cz-en/
-├── prepared/
-├── tokenizers/
-├── checkpoints/
-├── logs/train.log
-└── translations.txt
-```
+## References
 
-Keep code changes in GitHub. Keep generated files, logs, checkpoints, and translations in `output/` so they persist through SwitchDrive.
+- Course toolkit:
+  https://github.com/DaryaZareM/ATMT_2026
+- Assignment 3:
+  https://github.com/Joyoem/ATMT_assignment03
+- Freitag and Al-Onaizan (2017).
+  Beam Search Strategies for Neural Machine Translation.
+  https://aclanthology.org/W17-3207/
+
+## LLM Usage
+
+ChatGPT was used to help understand the original code,
+implement decoding changes, write experiment scripts,
+analyze results and prepare documentation.
+All reported results come from experiments run
+on the cluster.
