@@ -70,7 +70,7 @@ methods = {
 }
 
 config = {
-    "checkpoint": str(Path("checkpoint.pt").resolve()),
+    "checkpoint": str(Path("checkpoint.pt")),
     "device": torch.cuda.get_device_name(0),
     "torch": torch.__version__,
     "sentences": len(ds),

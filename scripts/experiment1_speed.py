@@ -71,7 +71,7 @@ indices = np.linspace(
 ).tolist()
 
 metadata = {
-    "checkpoint": str(CHECKPOINT.resolve()),
+    "checkpoint": str(CHECKPOINT),
     "device": torch.cuda.get_device_name(0),
     "torch": torch.__version__,
     "dataset_size": len(ds),
