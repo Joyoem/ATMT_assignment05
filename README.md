@@ -1,13 +1,10 @@
 # ATMT Assignment 5 — Improving Decoding in NMT
 
-Advanced Techniques of Machine Translation
-University of Zurich, Autumn 2026
 
 ## Experimental Setup
 
-We used our constant warmup Transformer from
+I used the constant warmup Transformer from
 Assignment 3 (previous BLEU: 22.58).
-No new model was trained.
 
 - Language pair: Czech to English
 - GPU: NVIDIA GeForce RTX 3060
@@ -22,7 +19,7 @@ No new model was trained.
 
 ### 1. Encoder Optimization
 
-We tested 80 sentences with three beam sizes.
+I tested 80 sentences with three beam sizes.
 
 | Beam size | Original (s) | Optimized (s) | Speedup |
 |---|---:|---:|---:|
@@ -37,7 +34,7 @@ All 240 output sequence comparisons were identical.
 
 ### 2. Length Penalty
 
-We used the same 80 sentences and beam size 5.
+I used the same 80 sentences and beam size 5.
 
 | Alpha | Average output words |
 |---|---:|
@@ -55,7 +52,7 @@ Increasing alpha increased the average output length.
 
 ### 3. Pruning Strategies
 
-We used all 10,000 test sentences, beam size 5
+I used all 10,000 test sentences, beam size 5
 and alpha 0.
 
 | Method | BLEU | Time (s) | Time reduction |
@@ -113,8 +110,7 @@ Run the experiments in order:
     python scripts/experiment2_length.py
     python scripts/experiment3_pruning.py
 
-The Slurm scripts in jobs/ use our original cluster
-paths and may need adjustment on other machines.
+The Slurm scripts needs adjustment on other machines.
 
 ## References
 
@@ -131,5 +127,4 @@ paths and may need adjustment on other machines.
 ChatGPT was used to help understand the original code,
 implement decoding changes, write experiment scripts,
 analyze results and prepare documentation.
-All reported results come from experiments run
-on the cluster.
+All reported results come from true experiments.
