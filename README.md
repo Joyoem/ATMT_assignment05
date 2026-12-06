@@ -110,7 +110,7 @@ Run the experiments in order:
     python scripts/experiment2_length.py
     python scripts/experiment3_pruning.py
 
-The Slurm scripts needs adjustment on other machines.
+The Slurm scripts needs adjustment on other machines. Adjust the file paths and environment settings as needed for your own machine.
 
 ## References
 
